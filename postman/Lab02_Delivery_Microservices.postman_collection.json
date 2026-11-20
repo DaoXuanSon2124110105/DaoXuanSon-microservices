@@ -1,0 +1,704 @@
+{
+  "info": {
+    "name": "Lab02 - Delivery Management Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "delivery_url",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "driver_url",
+      "value": "http://localhost:8082"
+    }
+  ],
+  "item": [
+    {
+      "name": "Service 1 - Delivery (MySQL :8081)",
+      "item": [
+        {
+          "name": "delivery-orders",
+          "item": [
+            {
+              "name": "GET all delivery-orders",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders"
+                }
+              }
+            },
+            {
+              "name": "GET delivery-orders by id",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders/1"
+                }
+              }
+            },
+            {
+              "name": "POST delivery-orders",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 1,\n  \"senderName\": \"Nguyễn Văn A\",\n  \"senderPhone\": \"0901234567\",\n  \"senderAddress\": \"12 Nguyễn Huệ, Quận 1, TP.HCM\",\n  \"receiverName\": \"Trần Thị B\",\n  \"receiverPhone\": \"0912345678\",\n  \"receiverAddress\": \"45 Lê Lợi, Hải Châu, Đà Nẵng\",\n  \"shippingFee\": 35000,\n  \"codAmount\": 250000,\n  \"totalWeight\": 1.5,\n  \"note\": \"Hàng dễ vỡ\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT delivery-orders",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders/1"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 1,\n  \"senderName\": \"Nguyễn Văn A\",\n  \"senderPhone\": \"0901234567\",\n  \"senderAddress\": \"12 Nguyễn Huệ, Quận 1, TP.HCM\",\n  \"receiverName\": \"Trần Thị B\",\n  \"receiverPhone\": \"0912345678\",\n  \"receiverAddress\": \"45 Lê Lợi, Hải Châu, Đà Nẵng\",\n  \"shippingFee\": 35000,\n  \"codAmount\": 250000,\n  \"totalWeight\": 1.5,\n  \"note\": \"Hàng dễ vỡ\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE delivery-orders",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders/1"
+                }
+              }
+            },
+            {
+              "name": "GET delivery-orders - id not found (404)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders/99999"
+                }
+              }
+            },
+            {
+              "name": "GET orders by status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders?status=PENDING"
+                }
+              }
+            },
+            {
+              "name": "GET order by tracking code",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders/tracking/VC2611200000001234"
+                }
+              }
+            },
+            {
+              "name": "PUT order status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders/1/status"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"PICKED_UP\",\n  \"location\": \"Quận 1, TP.HCM\",\n  \"description\": \"Tài xế đã lấy hàng\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "POST order - invalid data (400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-orders"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": null,\n  \"senderName\": \"\",\n  \"senderPhone\": \"123\",\n  \"shippingFee\": -5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "delivery-items",
+          "item": [
+            {
+              "name": "GET all delivery-items",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-items"
+                }
+              }
+            },
+            {
+              "name": "GET delivery-items by id",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-items/1"
+                }
+              }
+            },
+            {
+              "name": "POST delivery-items",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-items"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"itemName\": \"Áo thun\",\n  \"quantity\": 2,\n  \"weight\": 0.6,\n  \"declaredValue\": 300000,\n  \"deliveryOrder\": {\n    \"id\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT delivery-items",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-items/1"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"itemName\": \"Áo thun\",\n  \"quantity\": 2,\n  \"weight\": 0.6,\n  \"declaredValue\": 300000,\n  \"deliveryOrder\": {\n    \"id\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE delivery-items",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-items/1"
+                }
+              }
+            },
+            {
+              "name": "GET delivery-items - id not found (404)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-items/99999"
+                }
+              }
+            },
+            {
+              "name": "GET items by order",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/delivery-items?deliveryOrderId=1"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "tracking-events",
+          "item": [
+            {
+              "name": "GET all tracking-events",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/tracking-events"
+                }
+              }
+            },
+            {
+              "name": "GET tracking-events by id",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/tracking-events/1"
+                }
+              }
+            },
+            {
+              "name": "POST tracking-events",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{delivery_url}}/api/tracking-events"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"IN_TRANSIT\",\n  \"location\": \"Kho trung chuyển Đà Nẵng\",\n  \"description\": \"Đơn hàng đã đến kho trung chuyển\",\n  \"deliveryOrder\": {\n    \"id\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT tracking-events",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{delivery_url}}/api/tracking-events/1"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"IN_TRANSIT\",\n  \"location\": \"Kho trung chuyển Đà Nẵng\",\n  \"description\": \"Đơn hàng đã đến kho trung chuyển\",\n  \"deliveryOrder\": {\n    \"id\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE tracking-events",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/tracking-events/1"
+                }
+              }
+            },
+            {
+              "name": "GET tracking-events - id not found (404)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/tracking-events/99999"
+                }
+              }
+            },
+            {
+              "name": "GET events by order",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{delivery_url}}/api/tracking-events?deliveryOrderId=1"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service 2 - Driver (SQL Server :8082)",
+      "item": [
+        {
+          "name": "drivers",
+          "item": [
+            {
+              "name": "GET all drivers",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/drivers"
+                }
+              }
+            },
+            {
+              "name": "GET drivers by id",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/drivers/1"
+                }
+              }
+            },
+            {
+              "name": "POST drivers",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driver_url}}/api/drivers"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Lê Văn Tài\",\n  \"phone\": \"0987654321\",\n  \"email\": \"tai@example.com\",\n  \"citizenId\": \"079200001234\",\n  \"licenseNumber\": \"A1-123456\",\n  \"licenseClass\": \"A1\",\n  \"hireDate\": \"2025-01-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT drivers",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driver_url}}/api/drivers/1"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Lê Văn Tài\",\n  \"phone\": \"0987654321\",\n  \"email\": \"tai@example.com\",\n  \"citizenId\": \"079200001234\",\n  \"licenseNumber\": \"A1-123456\",\n  \"licenseClass\": \"A1\",\n  \"hireDate\": \"2025-01-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE drivers",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/drivers/1"
+                }
+              }
+            },
+            {
+              "name": "GET drivers - id not found (404)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/drivers/99999"
+                }
+              }
+            },
+            {
+              "name": "GET drivers by status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/drivers?status=AVAILABLE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "vehicles",
+          "item": [
+            {
+              "name": "GET all vehicles",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/vehicles"
+                }
+              }
+            },
+            {
+              "name": "GET vehicles by id",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/vehicles/1"
+                }
+              }
+            },
+            {
+              "name": "POST vehicles",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driver_url}}/api/vehicles"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"plateNumber\": \"59A1-123.45\",\n  \"vehicleType\": \"MOTORBIKE\",\n  \"brand\": \"Honda\",\n  \"capacityKg\": 30,\n  \"driver\": {\n    \"id\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT vehicles",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driver_url}}/api/vehicles/1"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"plateNumber\": \"59A1-123.45\",\n  \"vehicleType\": \"MOTORBIKE\",\n  \"brand\": \"Honda\",\n  \"capacityKg\": 30,\n  \"driver\": {\n    \"id\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE vehicles",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/vehicles/1"
+                }
+              }
+            },
+            {
+              "name": "GET vehicles - id not found (404)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/vehicles/99999"
+                }
+              }
+            },
+            {
+              "name": "GET vehicles by driver",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/vehicles?driverId=1"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "driver-shifts",
+          "item": [
+            {
+              "name": "GET all driver-shifts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/driver-shifts"
+                }
+              }
+            },
+            {
+              "name": "GET driver-shifts by id",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/driver-shifts/1"
+                }
+              }
+            },
+            {
+              "name": "POST driver-shifts",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driver_url}}/api/driver-shifts"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shiftDate\": \"2026-11-21\",\n  \"startTime\": \"08:00:00\",\n  \"endTime\": \"17:00:00\",\n  \"workingArea\": \"Quận 1\",\n  \"note\": \"Ca hành chính\",\n  \"driver\": {\n    \"id\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT driver-shifts",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{driver_url}}/api/driver-shifts/1"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shiftDate\": \"2026-11-21\",\n  \"startTime\": \"08:00:00\",\n  \"endTime\": \"17:00:00\",\n  \"workingArea\": \"Quận 1\",\n  \"note\": \"Ca hành chính\",\n  \"driver\": {\n    \"id\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE driver-shifts",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/driver-shifts/1"
+                }
+              }
+            },
+            {
+              "name": "GET driver-shifts - id not found (404)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/driver-shifts/99999"
+                }
+              }
+            },
+            {
+              "name": "GET shifts by driver",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{driver_url}}/api/driver-shifts?driverId=1"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
