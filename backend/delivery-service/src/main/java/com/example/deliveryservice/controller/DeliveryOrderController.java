@@ -1,6 +1,8 @@
 package com.example.deliveryservice.controller;
 
 import com.example.deliveryservice.dto.StatusUpdateRequest;
+import com.example.deliveryservice.dto.DeliveryOrderRequest;
+import com.example.deliveryservice.dto.DeliveryOrderResponse;
 import com.example.deliveryservice.entity.DeliveryOrder;
 import com.example.deliveryservice.entity.DeliveryStatus;
 import com.example.deliveryservice.service.DeliveryOrderService;
@@ -22,33 +24,33 @@ public class DeliveryOrderController {
     }
 
     @GetMapping
-    public List<DeliveryOrder> getAll(@RequestParam(required = false) DeliveryStatus status) {
+    public List<DeliveryOrderResponse> getAll(@RequestParam(required = false) DeliveryStatus status) {
         return service.getAll(status);
     }
 
     @GetMapping("/{id}")
-    public DeliveryOrder getById(@PathVariable Long id) {
+    public DeliveryOrderResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     /** Tra cuu van don theo ma. */
     @GetMapping("/tracking/{trackingCode}")
-    public DeliveryOrder getByTrackingCode(@PathVariable String trackingCode) {
+    public DeliveryOrderResponse getByTrackingCode(@PathVariable String trackingCode) {
         return service.getByTrackingCode(trackingCode);
     }
 
     @PostMapping
-    public ResponseEntity<DeliveryOrder> create(@Valid @RequestBody DeliveryOrder body) {
+    public ResponseEntity<DeliveryOrderResponse> create(@Valid @RequestBody DeliveryOrderRequest body) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(body));
     }
 
     @PutMapping("/{id}")
-    public DeliveryOrder update(@PathVariable Long id, @Valid @RequestBody DeliveryOrder body) {
+    public DeliveryOrderResponse update(@PathVariable Long id, @Valid @RequestBody DeliveryOrderRequest body) {
         return service.update(id, body);
     }
 
     @PutMapping("/{id}/status")
-    public DeliveryOrder updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest body) {
+    public DeliveryOrderResponse updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest body) {
         return service.updateStatus(id, body);
     }
 

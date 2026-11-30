@@ -1,6 +1,8 @@
 package com.example.deliveryservice.service;
 
 import com.example.deliveryservice.dto.StatusUpdateRequest;
+import com.example.deliveryservice.dto.DeliveryOrderRequest;
+import com.example.deliveryservice.dto.DeliveryOrderResponse;
 import com.example.deliveryservice.entity.DeliveryOrder;
 import com.example.deliveryservice.entity.DeliveryStatus;
 import com.example.deliveryservice.entity.TrackingEvent;
@@ -29,23 +31,25 @@ public class DeliveryOrderService {
         this.eventRepository = eventRepository;
     }
 
-    public List<DeliveryOrder> getAll(DeliveryStatus status) {
-        return status == null ? repository.findAll() : repository.findByStatus(status);
+    public List<DeliveryOrderResponse> getAll(DeliveryStatus status) {
+        return (status == null ? repository.findAll() : repository.findByStatus(status))
+                .stream().map(DeliveryOrderResponse::from).toList();
     }
 
-    public DeliveryOrder getById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Delivery order not found with id " + id));
+    public DeliveryOrderResponse getById(Long id) {
+        return DeliveryOrderResponse.from(findById(id));
     }
 
-    public DeliveryOrder getByTrackingCode(String trackingCode) {
-        return repository.findByTrackingCode(trackingCode)
+    public DeliveryOrderResponse getByTrackingCode(String trackingCode) {
+        return repository.findByTrackingCode(trackingCode).map(DeliveryOrderResponse::from)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Delivery order not found with tracking code " + trackingCode));
     }
 
     @Transactional
-    public DeliveryOrder create(DeliveryOrder order) {
+    public DeliveryOrderResponse create(DeliveryOrderRequest request) {
+        DeliveryOrder order = new DeliveryOrder();
+        applyRequest(order, request);
         order.setId(null);
         order.setTrackingCode(generateTrackingCode());
         order.setStatus(DeliveryStatus.PENDING);
@@ -54,34 +58,24 @@ public class DeliveryOrderService {
         }
         DeliveryOrder saved = repository.save(order);
         addEvent(saved, DeliveryStatus.PENDING, null, "Đơn vận chuyển được tạo");
-        return saved;
+        return DeliveryOrderResponse.from(saved);
     }
 
     @Transactional
-    public DeliveryOrder update(Long id, DeliveryOrder input) {
-        DeliveryOrder existing = getById(id);
+    public DeliveryOrderResponse update(Long id, DeliveryOrderRequest input) {
+        DeliveryOrder existing = findById(id);
         if (existing.getStatus() == DeliveryStatus.DELIVERED
                 || existing.getStatus() == DeliveryStatus.CANCELLED) {
             throw new BadRequestException("Order is " + existing.getStatus() + " and can no longer be edited");
         }
-        existing.setCustomerId(input.getCustomerId());
-        existing.setSenderName(input.getSenderName());
-        existing.setSenderPhone(input.getSenderPhone());
-        existing.setSenderAddress(input.getSenderAddress());
-        existing.setReceiverName(input.getReceiverName());
-        existing.setReceiverPhone(input.getReceiverPhone());
-        existing.setReceiverAddress(input.getReceiverAddress());
-        existing.setShippingFee(input.getShippingFee());
-        existing.setCodAmount(input.getCodAmount() == null ? BigDecimal.ZERO : input.getCodAmount());
-        existing.setTotalWeight(input.getTotalWeight());
-        existing.setNote(input.getNote());
-        return repository.save(existing);
+        applyRequest(existing, input);
+        return DeliveryOrderResponse.from(repository.save(existing));
     }
 
     /** Cap nhat trang thai don hang va ghi them 1 moc hanh trinh. */
     @Transactional
-    public DeliveryOrder updateStatus(Long id, StatusUpdateRequest request) {
-        DeliveryOrder order = getById(id);
+    public DeliveryOrderResponse updateStatus(Long id, StatusUpdateRequest request) {
+        DeliveryOrder order = findById(id);
         DeliveryStatus current = order.getStatus();
         DeliveryStatus next = request.getStatus();
 
@@ -98,16 +92,35 @@ public class DeliveryOrderService {
         String description = request.getDescription() != null
                 ? request.getDescription() : "Trạng thái đơn hàng: " + next;
         addEvent(saved, next, request.getLocation(), description);
-        return saved;
+        return DeliveryOrderResponse.from(saved);
     }
 
     @Transactional
     public void delete(Long id) {
-        DeliveryOrder order = getById(id);
+        DeliveryOrder order = findById(id);
         if (order.getStatus() != DeliveryStatus.PENDING && order.getStatus() != DeliveryStatus.CANCELLED) {
             throw new BadRequestException("Only PENDING or CANCELLED orders can be deleted");
         }
         repository.delete(order); // cascade REMOVE: xoa luon items va tracking events
+    }
+
+    private DeliveryOrder findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Delivery order not found with id " + id));
+    }
+
+    private void applyRequest(DeliveryOrder order, DeliveryOrderRequest request) {
+        order.setCustomerId(request.customerId());
+        order.setSenderName(request.senderName());
+        order.setSenderPhone(request.senderPhone());
+        order.setSenderAddress(request.senderAddress());
+        order.setReceiverName(request.receiverName());
+        order.setReceiverPhone(request.receiverPhone());
+        order.setReceiverAddress(request.receiverAddress());
+        order.setShippingFee(request.shippingFee());
+        order.setCodAmount(request.codAmount() == null ? BigDecimal.ZERO : request.codAmount());
+        order.setTotalWeight(request.totalWeight());
+        order.setNote(request.note());
     }
 
     private void addEvent(DeliveryOrder order, DeliveryStatus status, String location, String description) {
