@@ -4,6 +4,7 @@ import com.example.deliveryservice.dto.StatusUpdateRequest;
 import com.example.deliveryservice.dto.DeliveryOrderRequest;
 import com.example.deliveryservice.dto.DeliveryOrderResponse;
 import com.example.deliveryservice.dto.CustomerResponse;
+import com.example.deliveryservice.dto.CreateDeliveryRequest;
 import com.example.deliveryservice.entity.DeliveryOrder;
 import com.example.deliveryservice.entity.DeliveryStatus;
 import com.example.deliveryservice.service.DeliveryOrderService;
@@ -44,6 +45,12 @@ public class DeliveryOrderController {
     @GetMapping("/customer/{customerId}")
     public CustomerResponse getCustomer(@PathVariable Long customerId) {
         return service.getCustomer(customerId);
+    }
+
+    /** Customer Service lookup + delivery order persistence in this business workflow. */
+    @PostMapping("/place")
+    public ResponseEntity<DeliveryOrderResponse> placeOrder(@Valid @RequestBody CreateDeliveryRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.placeOrder(request));
     }
 
     @PostMapping

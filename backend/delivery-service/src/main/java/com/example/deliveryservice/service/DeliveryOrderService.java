@@ -4,6 +4,7 @@ import com.example.deliveryservice.dto.StatusUpdateRequest;
 import com.example.deliveryservice.dto.DeliveryOrderRequest;
 import com.example.deliveryservice.dto.DeliveryOrderResponse;
 import com.example.deliveryservice.dto.CustomerResponse;
+import com.example.deliveryservice.dto.CreateDeliveryRequest;
 import com.example.deliveryservice.client.CustomerClient;
 import com.example.deliveryservice.entity.DeliveryOrder;
 import com.example.deliveryservice.entity.DeliveryStatus;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -38,6 +40,31 @@ public class DeliveryOrderService {
 
     public CustomerResponse getCustomer(Long customerId) {
         return customerClient.getById(customerId);
+    }
+
+    /** Creates a shipment from a saved customer profile and server-calculated fee. */
+    @Transactional
+    public DeliveryOrderResponse placeOrder(CreateDeliveryRequest request) {
+        CustomerResponse customer = customerClient.getById(request.customerId());
+        DeliveryOrder order = new DeliveryOrder();
+        order.setCustomerId(customer.id());
+        order.setSenderName(customer.fullName());
+        order.setSenderPhone(customer.phone());
+        order.setSenderAddress(customer.address());
+        order.setReceiverName(request.receiverName());
+        order.setReceiverPhone(request.receiverPhone());
+        order.setReceiverAddress(request.receiverAddress());
+        order.setTotalWeight(request.totalWeight());
+        order.setCodAmount(request.codAmount() == null ? BigDecimal.ZERO : request.codAmount());
+        // Sample rate for the lab: 20,000 VND base + 5,000 VND per started kilogram.
+        BigDecimal billableKg = request.totalWeight().setScale(0, RoundingMode.CEILING);
+        order.setShippingFee(new BigDecimal("20000").add(billableKg.multiply(new BigDecimal("5000"))));
+        order.setNote(request.note());
+        order.setTrackingCode(generateTrackingCode());
+        order.setStatus(DeliveryStatus.PENDING);
+        DeliveryOrder saved = repository.save(order);
+        addEvent(saved, DeliveryStatus.PENDING, customer.address(), "Shipment created for " + customer.fullName());
+        return DeliveryOrderResponse.from(saved);
     }
 
     public List<DeliveryOrderResponse> getAll(DeliveryStatus status) {
