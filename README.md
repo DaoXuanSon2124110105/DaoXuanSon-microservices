@@ -87,3 +87,25 @@ git commit -m "Khoi tao do an Microservices"
 git remote add origin https://github.com/USERNAME/hotenkhongdau-microservices.git
 git push -u origin main
 ```
+
+## Lab 03 — quy trình giao hàng
+
+### Chạy Customer Service
+
+1. Khởi động MySQL và tạo database bằng `database/customer_db.mysql.sql`.
+2. Chạy Customer Service: `cd backend/customer-service` rồi `mvn spring-boot:run` (port 8083).
+3. Sau lần chạy đầu để Hibernate tạo bảng, chạy lại phần INSERT mẫu trong file SQL để có 5 khách hàng.
+
+### Chạy giao diện khách
+
+`cd frontend/client`, sao chép `.env.example` thành `.env`, chạy `npm install` rồi `npm run dev` (port 5173).
+
+### Chạy giao diện quản trị
+
+`cd frontend/admin`, sao chép `.env.example` thành `.env`, chạy `npm install` rồi `npm run dev` (port 5174).
+
+### Quy trình tạo vận đơn
+
+Chọn hồ sơ người gửi, nhập người nhận và khối lượng. Frontend gọi `POST http://localhost:8081/api/delivery-orders/place`; Delivery Service tra khách hàng qua Customer Service (8083), tính phí mẫu `20.000₫ + 5.000₫/kg` (làm tròn lên mỗi kg), tạo vận đơn và mốc theo dõi ban đầu. Tra cứu bằng `GET /api/delivery-orders/tracking/{trackingCode}`.
+
+Cấu hình URL API và CORS có thể thay đổi qua các biến `VITE_*_API_URL` và `APP_CORS_ALLOWED_ORIGINS` trong file `.env` hoặc môi trường chạy service.
