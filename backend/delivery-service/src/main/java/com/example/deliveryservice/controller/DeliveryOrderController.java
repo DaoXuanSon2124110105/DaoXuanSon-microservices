@@ -3,6 +3,7 @@ package com.example.deliveryservice.controller;
 import com.example.deliveryservice.dto.StatusUpdateRequest;
 import com.example.deliveryservice.dto.DeliveryOrderRequest;
 import com.example.deliveryservice.dto.DeliveryOrderResponse;
+import com.example.deliveryservice.dto.CustomerResponse;
 import com.example.deliveryservice.entity.DeliveryOrder;
 import com.example.deliveryservice.entity.DeliveryStatus;
 import com.example.deliveryservice.service.DeliveryOrderService;
@@ -37,6 +38,12 @@ public class DeliveryOrderController {
     @GetMapping("/tracking/{trackingCode}")
     public DeliveryOrderResponse getByTrackingCode(@PathVariable String trackingCode) {
         return service.getByTrackingCode(trackingCode);
+    }
+
+    /** Verify synchronous access to Customer Service through RestClient. */
+    @GetMapping("/customer/{customerId}")
+    public CustomerResponse getCustomer(@PathVariable Long customerId) {
+        return service.getCustomer(customerId);
     }
 
     @PostMapping

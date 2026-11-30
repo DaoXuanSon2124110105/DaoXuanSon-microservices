@@ -8,6 +8,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -60,5 +62,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleConflict(DataIntegrityViolationException ex) {
         return build(HttpStatus.CONFLICT,
                 "Data conflict: duplicate unique value or record is referenced by other data", null);
+    }
+
+    @ExceptionHandler(ResourceAccessException.class)
+    public ResponseEntity<Map<String, Object>> handleServiceUnavailable(ResourceAccessException ex) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "Cannot connect to Customer Service", null);
+    }
+
+    @ExceptionHandler(HttpClientErrorException.NotFound.class)
+    public ResponseEntity<Map<String, Object>> handleRemoteNotFound(HttpClientErrorException.NotFound ex) {
+        return build(HttpStatus.NOT_FOUND, "Customer was not found in Customer Service", null);
     }
 }

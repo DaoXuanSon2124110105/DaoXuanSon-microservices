@@ -1,0 +1,17 @@
+package com.example.deliveryservice.client;
+
+import com.example.deliveryservice.dto.CustomerResponse;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+@Component
+public class CustomerClient {
+    private final RestClient restClient;
+    public CustomerClient(RestClient.Builder builder, @Value("${services.customer.url}") String baseUrl) {
+        this.restClient = builder.baseUrl(baseUrl).build();
+    }
+    public CustomerResponse getById(Long id) {
+        return restClient.get().uri("/api/customers/{id}", id).retrieve().body(CustomerResponse.class);
+    }
+}

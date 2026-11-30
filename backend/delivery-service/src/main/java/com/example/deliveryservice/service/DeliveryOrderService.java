@@ -3,6 +3,8 @@ package com.example.deliveryservice.service;
 import com.example.deliveryservice.dto.StatusUpdateRequest;
 import com.example.deliveryservice.dto.DeliveryOrderRequest;
 import com.example.deliveryservice.dto.DeliveryOrderResponse;
+import com.example.deliveryservice.dto.CustomerResponse;
+import com.example.deliveryservice.client.CustomerClient;
 import com.example.deliveryservice.entity.DeliveryOrder;
 import com.example.deliveryservice.entity.DeliveryStatus;
 import com.example.deliveryservice.entity.TrackingEvent;
@@ -24,11 +26,18 @@ public class DeliveryOrderService {
 
     private final DeliveryOrderRepository repository;
     private final TrackingEventRepository eventRepository;
+    private final CustomerClient customerClient;
 
     public DeliveryOrderService(DeliveryOrderRepository repository,
-                                TrackingEventRepository eventRepository) {
+                                TrackingEventRepository eventRepository,
+                                CustomerClient customerClient) {
         this.repository = repository;
         this.eventRepository = eventRepository;
+        this.customerClient = customerClient;
+    }
+
+    public CustomerResponse getCustomer(Long customerId) {
+        return customerClient.getById(customerId);
     }
 
     public List<DeliveryOrderResponse> getAll(DeliveryStatus status) {
